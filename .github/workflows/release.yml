@@ -1,0 +1,80 @@
+# Pushing a tag such as v1.0.0 builds the binaries, signs each one with
+# Sigstore (keyless: the signature is tied to this workflow, this repository
+# and the tagged commit), and publishes them in a GitHub release.
+#
+# Check a download with:
+#   cosign verify-blob lightemails-linux-amd64 \
+#     --bundle lightemails-linux-amd64.sigstore.json \
+#     --certificate-identity https://github.com/pldubouilh/lightemails/.github/workflows/release.yml@refs/tags/v1.0.0 \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions: {}
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-24.04, name: linux-amd64, static: true }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, static: true }
+          - { os: macos-15, name: darwin-arm64, static: false }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    env:
+      OUT: lightemails-${{ matrix.name }}
+      STATIC: ${{ matrix.static }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false # release builds start clean
+      - run: make test
+      - name: build
+        # Linux binaries are fully static, so they run on any distribution
+        # whatever its glibc version. macOS has no static linking.
+        run: |
+          if [ "$STATIC" = true ]; then
+            go build -tags 'sqlite_fts5 sqlite_omit_load_extension netgo osusergo' -trimpath \
+              -ldflags='-s -w -linkmode external -extldflags "-static"' -o "$OUT" .
+          else
+            go build -tags sqlite_fts5 -trimpath -ldflags='-s -w' -o "$OUT" .
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.OUT }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the release
+      id-token: write # keyless signing with Sigstore
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+      - name: sign
+        working-directory: dist
+        run: |
+          for f in lightemails-*; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+          done
+          sha256sum lightemails-* > SHA256SUMS
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes --verify-tag

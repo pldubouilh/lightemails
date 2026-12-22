@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f2">
+<meta name="referrer" content="no-referrer">
+<title>lightemails</title>
+<link rel="icon" id="favicon" href="/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <symbol id="i-gear" viewBox="0 0 20 20"><g fill="currentColor"><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(45 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(90 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(135 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(180 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(225 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(270 10 10)"/><rect x="8.7" y="1.3" width="2.6" height="4" rx=".6" transform="rotate(315 10 10)"/></g><circle cx="10" cy="10" r="4.4" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="5.2"/><path d="M8.3 11.7L3 17"/></g></symbol>
+  <symbol id="i-clip" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M13.6 6.2l-6 6a1.6 1.6 0 0 0 2.3 2.3l6.4-6.4a3.1 3.1 0 0 0-4.4-4.4l-6.5 6.5a4.5 4.5 0 0 0 6.4 6.4l4.9-4.9"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8 4.5L3.5 9 8 13.5M3.5 9H12a4.5 4.5 0 0 1 4.5 4.5V16"/></symbol>
+  <symbol id="i-replyall" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M9.5 4.5L5 9l4.5 4.5M5.5 4.5L1 9l4.5 4.5M5 9h7.5a4.5 4.5 0 0 1 4.5 4.5V16"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 4.5L16.5 9 12 13.5M16.5 9H8a4.5 4.5 0 0 0-4.5 4.5V16"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12.6 4.4l3 3L7.3 15.7 3.8 16.2l.5-3.5zM11 6l3 3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M5 7.5l5 5 5-5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M5 5l10 10M15 5L5 15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M17 10H3.5M8.5 5l-5 5 5 5"/></symbol>
+  <symbol id="i-caret" viewBox="0 0 20 20"><path fill="currentColor" d="M7 5.5l6 4.5-6 4.5z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 64 64"><g fill="currentColor"><circle cx="32" cy="25" r="11.5"/><path d="M8 64c0-13.5 10.7-23 24-23s24 9.5 24 23z"/></g></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect class="bm-tile" width="64" height="64" rx="13"/><rect class="bm-env" x="13" y="19" width="38" height="26" rx="4"/><path class="bm-flap" d="M15.5 21.5 32 33.5l16.5-12" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-text" id="brand-text"><span class="brand-l">light</span><span class="brand-e">emails</span></span><span class="offline" id="offline" role="status" hidden>— offline, showing saved emails</span></div>
+  <div class="top-actions">
+    <button type="button" class="top-btn" id="btn-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false"><svg class="ico-l" aria-hidden="true"><use href="#i-gear"/></svg></button>
+  </div>
+  <div class="popover pop-settings" id="pop-settings" role="dialog" aria-label="Settings" hidden>
+    <h3>Title</h3>
+    <input type="text" class="title-input" id="title-input" maxlength="40" placeholder="lightemails" aria-label="Title shown in the top bar" spellcheck="false" autocomplete="off">
+    <h3>Theme</h3>
+    <div class="seg" id="theme-radios" role="radiogroup" aria-label="Theme">
+      <label><input type="radio" name="theme" value="system"><span>System</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    </div>
+    <h3>Colors</h3>
+    <div class="swatches" id="swatches">
+      <button type="button" class="swatch" data-palette="rust" aria-label="Rust"></button>
+      <button type="button" class="swatch" data-palette="slate" aria-label="Slate"></button>
+      <button type="button" class="swatch" data-palette="sage" aria-label="Sage"></button>
+      <button type="button" class="swatch" data-palette="sand" aria-label="Sand"></button>
+      <button type="button" class="swatch" data-palette="mauve" aria-label="Mauve"></button>
+      <button type="button" class="swatch" data-palette="clay" aria-label="Clay"></button>
+      <button type="button" class="swatch" data-palette="graphite" aria-label="Graphite"></button>
+    </div>
+    <h3>Font</h3>
+    <div class="font-row">
+      <select class="font-select" id="font-select" aria-label="Font"></select>
+      <button type="button" class="zoom-btn" id="font-remove" title="Remove this uploaded font" aria-label="Remove uploaded font" hidden>×</button>
+    </div>
+    <button type="button" class="linkbtn font-upload" id="font-upload">Upload a font…</button>
+    <input type="file" id="font-file" accept=".woff2,.woff,.ttf,.otf" hidden>
+    <h3>Zoom</h3>
+    <div class="zoom">
+      <button type="button" class="zoom-btn" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" class="zoom-val" id="zoom-val" title="Reset to 110%">110%</button>
+      <button type="button" class="zoom-btn" id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+    <h3>Replies</h3>
+    <label class="toggle" title="Adds an HTML version to your replies so Gmail and others fold the quoted email. Off: replies are sent as plain text only."><span>Fold quoted email (HTML)</span><input type="checkbox" id="opt-fold"><i></i></label>
+    <h3>Notifications</h3>
+    <label class="toggle"><span>Desktop notifications</span><input type="checkbox" id="opt-notify"><i></i></label>
+    <label class="toggle"><span>Red dot on tab icon</span><input type="checkbox" id="opt-dot"><i></i></label>
+    <h3>Security</h3>
+    <button type="button" class="btn" id="btn-forget">Forget saved password &amp; lock</button>
+  </div>
+</header>
+
+<nav class="cmdbar">
+  <form class="search" id="search-form" role="search">
+    <input type="text" id="search" placeholder="Search mail (/)" aria-label="Search mail" autocomplete="off" spellcheck="false">
+    <button type="button" class="search-btn" id="search-clear" aria-label="Clear search" title="Clear search" hidden><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button type="submit" class="search-btn" aria-label="Search" title="Search"><svg class="ico-l" aria-hidden="true"><use href="#i-search"/></svg></button>
+  </form>
+  <div class="cmds">
+    <button type="button" class="cmd cmd-new" id="btn-new">New</button>
+    <button type="button" class="cmd needs-net" id="btn-delete">Delete</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="cmd folder" data-box="inbox">Inbox</button>
+    <button type="button" class="cmd folder" data-box="spam">Spam</button>
+    <button type="button" class="cmd folder" data-box="sent">Sent</button>
+    <button type="button" class="cmd folder" data-box="drafts">Drafts</button>
+    <label class="html-toggle na" id="html-toggle" title="Show the HTML version of emails that have one"><input type="checkbox" id="opt-html"><i></i><span>HTML</span></label>
+  </div>
+</nav>
+
+<main class="main">
+  <section class="listcol" aria-label="Message list">
+    <h1 class="list-head" id="list-title">Inbox</h1>
+    <div class="list" id="list" role="listbox" tabindex="0" aria-labelledby="list-title"></div>
+  </section>
+  <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize message list" tabindex="0"></div>
+  <section class="pane" id="pane" aria-label="Reading pane"></section>
+</main>
+
+<div class="lock" id="lock" hidden>
+  <form class="lock-box" id="lock-form">
+    <h2 id="lock-title"><span class="brand-l">light</span><span class="brand-e">emails</span></h2>
+    <p>Enter your instance password to decrypt your mail credentials.</p>
+    <input type="text" autocomplete="username" value="lightemails" hidden aria-hidden="true">
+    <input type="password" id="lock-pw" autocomplete="current-password" aria-label="Instance password" placeholder="Instance password" required>
+    <label class="lock-remember"><input type="checkbox" id="lock-remember" checked> Remember on this device</label>
+    <div class="lock-err" id="lock-err" role="alert" hidden></div>
+    <button type="submit" class="btn primary" id="lock-btn">Unlock</button>
+  </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

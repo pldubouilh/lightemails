@@ -1,0 +1,4 @@
+/lightemails
+lightemails.conf
+*.tmp
+/mail/
